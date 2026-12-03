@@ -19,13 +19,13 @@ function pill(x, y, text, color, w) {
   </g>`;
 }
 
-function headline(x, y, lines, size = 34) {
+function headline(x, y, lines, size = 36) {
   return lines.map((t, i) =>
     `<text x="${x}" y="${y + i * (size + 5)}" font-family="${F}" font-size="${size}" font-weight="800" fill="${INK}" letter-spacing="-0.4">${esc(t)}</text>`
   ).join('');
 }
 
-function detail(x, y, lines, size = 21, color = MUTED) {
+function detail(x, y, lines, size = 23, color = MUTED) {
   return lines.map((t, i) =>
     `<text x="${x}" y="${y + i * (size + 6)}" font-family="${F}" font-size="${size}" fill="${color}">${esc(t)}</text>`
   ).join('');
@@ -197,7 +197,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" 
   <!-- also on the day -->
   <rect x="48" y="958" width="928" height="1.5" fill="#223055"/>
   <text x="48" y="988" font-family="${F}" font-size="19" font-weight="800" fill="#c9d3ee" letter-spacing="1.2">ALSO ON 3 DEC</text>
-  <text x="222" y="988" font-family="${F}" font-size="19" fill="#93a0c6">Nidal Hasan is executed at Fort Hood, the first US military execution since 1961.</text>
+  <text x="222" y="988" font-family="${F}" font-size="19" fill="#93a0c6">Nidal Hasan faces execution at Fort Hood, first US military execution since 1961.</text>
   <text x="976" y="1012" text-anchor="end" font-family="${F}" font-size="13" font-weight="700" letter-spacing="2.6" fill="#55628a">MAKE.FUN - DAILY WORLD NEWS</text>
 </svg>`;
 
