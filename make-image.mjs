@@ -1,5 +1,5 @@
-// The 3 December 2026 front page: 32 dated stories across 11+ regions, a day timeline,
-// nine drawn lead stories and an "also on the day" rail. Pure SVG -> PNG, no borrowed art.
+// The 3 December 2026 front page, edition 5: 13 lead cards, a day timeline, a world map,
+// 14 "also" one-liners and "why it matters" notes. Pure SVG -> PNG; every mark drawn here.
 import { writeFileSync } from 'node:fs';
 
 const F = 'Liberation Sans, Arial, sans-serif';
@@ -14,8 +14,6 @@ const CLAIM = '#ff4d5e';
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const statusColor = (s) => ({ CONFIRMED, REPORTED, OFFICIAL, CLAIM })[s] ?? MUTED;
-
-// ---------------------------------------------------------------- drawn scenes (104x104, no wrapper)
 
 const ART = {
   tanker: `
@@ -129,59 +127,96 @@ const ART = {
     <rect x="48" y="36" width="8" height="36" rx="4" fill="#ff4d5e"/>
     <circle cx="52" cy="78" r="12" fill="#ff4d5e"/>
     <text x="52" y="101" text-anchor="middle" font-family="${F}" font-size="9" font-weight="700" fill="#6f86b5">+2.05C</text>`,
+  syria: `
+    <rect x="0" y="0" width="104" height="104" rx="16" fill="#0b1a2e"/>
+    <rect x="22" y="28" width="60" height="16" fill="#1a7a4a"/>
+    <rect x="22" y="44" width="60" height="16" fill="#f4f7ff"/>
+    <rect x="22" y="60" width="60" height="16" fill="#111"/>
+    <g fill="#ce1126"><circle cx="40" cy="52" r="2.6"/><circle cx="52" cy="52" r="2.6"/><circle cx="64" cy="52" r="2.6"/></g>`,
+  pakistan: `
+    <rect x="0" y="0" width="104" height="104" rx="16" fill="#0b1a2e"/>
+    <rect x="22" y="26" width="60" height="52" fill="#01411c"/>
+    <rect x="22" y="26" width="14" height="52" fill="#f4f7ff"/>
+    <circle cx="56" cy="50" r="12" fill="#f4f7ff"/>
+    <circle cx="61" cy="46" r="10" fill="#01411c"/>
+    <path d="M64 40 L66 45 L71 45 L67 48 L68 53 L64 50 L60 53 L61 48 L57 45 L62 45 Z" fill="#f4f7ff"/>`,
+  argentina: `
+    <rect x="0" y="0" width="104" height="104" rx="16" fill="#0b1a2e"/>
+    <rect x="22" y="26" width="60" height="16" fill="#74acdf"/>
+    <rect x="22" y="42" width="60" height="16" fill="#f4f7ff"/>
+    <rect x="22" y="58" width="60" height="16" fill="#74acdf"/>
+    <circle cx="52" cy="50" r="6" fill="#f6b40e"/>
+    <g stroke="#f6b40e" stroke-width="1.4">
+      <line x1="52" y1="41" x2="52" y2="38"/><line x1="52" y1="59" x2="52" y2="62"/>
+      <line x1="43" y1="50" x2="40" y2="50"/><line x1="61" y1="50" x2="64" y2="50"/>
+      <line x1="46" y1="44" x2="44" y2="42"/><line x1="58" y1="56" x2="60" y2="58"/>
+      <line x1="58" y1="44" x2="60" y2="42"/><line x1="46" y1="56" x2="44" y2="58"/>
+    </g>`,
+  sudan: `
+    <rect x="0" y="0" width="104" height="104" rx="16" fill="#0b1a2e"/>
+    <rect x="22" y="26" width="60" height="16" fill="#d21034"/>
+    <rect x="22" y="42" width="60" height="16" fill="#f4f7ff"/>
+    <rect x="22" y="58" width="60" height="16" fill="#111"/>
+    <path d="M22 26 L44 50 L22 74 Z" fill="#007229"/>`,
 };
 
-const icon = (x, y, name, s = 0.42) => `<g transform="translate(${x},${y}) scale(${s})">${ART[name]}</g>`;
+const icon = (x, y, name, s = 0.38) => `<g transform="translate(${x},${y}) scale(${s})">${ART[name]}</g>`;
 
-function pill(x, y, text, color, w) {
+function pill(x, y, text, color) {
+  const w = Math.max(30, text.length * 5.2 + 10);
   return `<g>
-    <rect x="${x}" y="${y}" width="${w}" height="18" rx="9" fill="${color}" opacity="0.16"/>
-    <rect x="${x}" y="${y}" width="${w}" height="18" rx="9" fill="none" stroke="${color}" stroke-opacity="0.55"/>
-    <text x="${x + w / 2}" y="${y + 13}" text-anchor="middle" font-family="${F}" font-size="9.5" font-weight="700" letter-spacing="1" fill="${color}">${esc(text)}</text>
+    <rect x="${x}" y="${y}" width="${w}" height="15" rx="7.5" fill="${color}" opacity="0.16"/>
+    <rect x="${x}" y="${y}" width="${w}" height="15" rx="7.5" fill="none" stroke="${color}" stroke-opacity="0.55"/>
+    <text x="${x + w / 2}" y="${y + 10.5}" text-anchor="middle" font-family="${F}" font-size="8" font-weight="700" letter-spacing="0.8" fill="${color}">${esc(text)}</text>
   </g>`;
 }
 
-function card(s) {
-  const { x, y } = s, w = 308, h = 186;
+function card(s, x, y) {
+  const w = 187, h = 206;
   return `<g>
-    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${CARD}" stroke="${LINE}"/>
-    <clipPath id="c${x}${y}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16"/></clipPath>
-    <g clip-path="url(#c${x}${y})"><rect x="${x}" y="${y}" width="5" height="${h}" fill="${s.color}"/></g>
-    ${pill(x + 14, y + 12, s.region, s.color, Math.max(40, s.region.length * 6.2 + 14))}
-    ${icon(x + 246, y + 8, s.art, 0.5)}
-    ${s.head.map((t, i) => `<text x="${x + 14}" y="${y + 62 + i * 24}" font-family="${F}" font-size="21" font-weight="800" fill="${INK}" letter-spacing="-0.3">${esc(t)}</text>`).join('')}
-    ${s.body.map((t, i) => `<text x="${x + 14}" y="${y + 120 + i * 15}" font-family="${F}" font-size="12.5" fill="${MUTED}">${esc(t)}</text>`).join('')}
-    <text x="${x + 14}" y="${y + 174}" font-family="${F}" font-size="9" font-weight="700" letter-spacing="1.4" fill="${statusColor(s.status)}">${esc(s.status)}</text>
-    <text x="${x + 14 + s.status.length * 7}" y="${y + 174}" font-family="${F}" font-size="9" font-weight="700" letter-spacing="1.4" fill="#62709a">- ${esc(s.source)}</text>
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${CARD}" stroke="${LINE}"/>
+    <clipPath id="c${x}${y}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/></clipPath>
+    <g clip-path="url(#c${x}${y})"><rect x="${x}" y="${y}" width="4" height="${h}" fill="${s.color}"/></g>
+    ${pill(x + 9, y + 9, s.region, s.color)}
+    ${icon(x + 136, y + 7, s.art)}
+    ${s.head.map((t, i) => `<text x="${x + 9}" y="${y + 56 + i * 18}" font-family="${F}" font-size="16.5" font-weight="800" fill="${INK}" letter-spacing="-0.2">${esc(t)}</text>`).join('')}
+    ${s.body.map((t, i) => `<text x="${x + 9}" y="${y + 110 + i * 12.5}" font-family="${F}" font-size="10" fill="${MUTED}">${esc(t)}</text>`).join('')}
+    <text x="${x + 9}" y="${y + 158}" font-family="${F}" font-size="7.5" font-style="italic" fill="#8f9bbd">${esc(s.why)}</text>
+    <text x="${x + 9}" y="${y + 196}" font-family="${F}" font-size="7.5" font-weight="700" letter-spacing="1.1" fill="${statusColor(s.status)}">${esc(s.status)}</text>
+    <text x="${x + 9 + s.status.length * 5.6}" y="${y + 196}" font-family="${F}" font-size="7.5" font-weight="700" letter-spacing="1.1" fill="#62709a">- ${esc(s.source)}</text>
   </g>`;
 }
-
-// ---------------------------------------------------------------- data
 
 const leads = [
-  { region: 'MIDDLE EAST', regionW: 96, color: CLAIM, art: 'tanker', status: 'CONFIRMED', source: 'REUTERS',
-    head: ['TANKER BLAST', 'IN HORMUZ'], body: ['Oil tanker hits a sea mine leaving the', 'Strait of Hormuz, and catches fire.'] },
-  { region: 'UKRAINE', regionW: 30, color: REPORTED, art: 'kyiv', status: 'CONFIRMED', source: 'BBC',
-    head: ['KYIV STRIKE', 'KILLS FOUR'], body: ['Russian strike hits a shopping centre', 'in Obolon; Germany summons ambassador.'] },
-  { region: 'EUROPE', regionW: 46, color: OFFICIAL, art: 'euro', status: 'CONFIRMED', source: 'REUTERS',
-    head: ['NUCLEAR PACT'], body: ['Denmark and France sign a declaration to', 'cooperate on nuclear deterrence.'] },
-  { region: 'US & TECH', regionW: 58, color: CONFIRMED, art: 'satellite', status: 'REPORTED', source: 'CNBC',
-    head: ['NVIDIA CHIP', 'SCANDAL'], body: ["Chips 'trained an Iranian satellite' as", 'its CEO faces the Senate.'] },
-  { region: 'MIDDLE EAST', regionW: 96, color: CLAIM, art: 'israel', status: 'REPORTED', source: 'REUTERS',
-    head: ['ISRAEL: EISENKOT', 'GAINS'], body: ["Netanyahu's rival is back on track after", 'allies break with Bennett.'] },
-  { region: 'ASIA', regionW: 28, color: REPORTED, art: 'flood', status: 'CONFIRMED', source: 'BBC',
-    head: ['NEPAL FLOOD', 'TOLL 5,366'], body: ["Overall death toll from August's", 'floods rises to 5,366.'] },
-  { region: 'AMERICAS', regionW: 62, color: OFFICIAL, art: 'mexico', status: 'CONFIRMED', source: 'REUTERS',
-    head: ['MEXICO-RUSSIA', 'TALKS'], body: ['Sheinbaum says citizens are being', 'recruited to fight in Ukraine.'] },
-  { region: 'UNITED STATES', regionW: 80, color: CLAIM, art: 'gavel', status: 'CONFIRMED', source: 'WSJ',
-    head: ['FIRING SQUAD', 'CLEARED'], body: ['Appeals court lets the Army execute', 'Nidal Hasan at Fort Hood.'] },
-  { region: 'GLOBAL', regionW: 40, color: CONFIRMED, art: 'thermo', status: 'OFFICIAL', source: 'WMO',
-    head: ['EL NIÑO', 'RECORD'], body: ["The UN says 2026's El Niño is the", 'strongest since records began.'] },
+  { region: 'MIDDLE EAST', color: CLAIM, art: 'tanker', status: 'CONFIRMED', source: 'REUTERS',
+    head: ['TANKER BLAST', 'IN HORMUZ'], body: ['Oil tanker hits a sea mine', 'leaving the Strait of Hormuz,', 'and catches fire.'], why: 'Why: a chokepoint for world oil.' },
+  { region: 'UKRAINE', color: REPORTED, art: 'kyiv', status: 'CONFIRMED', source: 'BBC',
+    head: ['KYIV STRIKE', 'KILLS FOUR'], body: ['Russian strike hits a', 'shopping centre in Obolon;', 'Germany summons ambassador.'], why: 'Why: civilian deaths raise the stakes.' },
+  { region: 'EUROPE', color: OFFICIAL, art: 'euro', status: 'CONFIRMED', source: 'REUTERS',
+    head: ['NUCLEAR', 'PACT'], body: ['Denmark and France sign a', 'declaration to cooperate on', 'nuclear deterrence.'], why: "Why: Europe's nuclear umbrella widens." },
+  { region: 'US & TECH', color: CONFIRMED, art: 'satellite', status: 'REPORTED', source: 'CNBC',
+    head: ['NVIDIA CHIP', 'SCANDAL'], body: ["Chips 'trained an Iranian", "satellite' as its CEO", 'faces the Senate.'], why: 'Why: AI chips in the China-Iran row.' },
+  { region: 'MIDDLE EAST', color: CLAIM, art: 'israel', status: 'REPORTED', source: 'REUTERS',
+    head: ['ISRAEL:', 'EISENKOT', 'GAINS'], body: ["Netanyahu's rival is back", 'on track after allies', 'break with Bennett.'], why: "Why: a deal could end Netanyahu's run." },
+  { region: 'ASIA', color: REPORTED, art: 'flood', status: 'CONFIRMED', source: 'BBC',
+    head: ['NEPAL FLOOD', 'TOLL 5,366'], body: ["Overall death toll from", "August's floods rises to", '5,366.'], why: 'Why: the monsoon toll keeps climbing.' },
+  { region: 'AMERICAS', color: OFFICIAL, art: 'mexico', status: 'CONFIRMED', source: 'REUTERS',
+    head: ['MEXICO-RUSSIA', 'TALKS'], body: ['Sheinbaum says citizens', 'are being recruited to', 'fight in Ukraine.'], why: 'Why: the war reaches Latin America.' },
+  { region: 'UNITED STATES', color: CLAIM, art: 'gavel', status: 'CONFIRMED', source: 'WSJ',
+    head: ['FIRING SQUAD', 'CLEARED'], body: ['Appeals court lets the', 'Army execute Nidal', 'Hasan at Fort Hood.'], why: 'Why: first US military execution since 1961.' },
+  { region: 'GLOBAL', color: CONFIRMED, art: 'thermo', status: 'OFFICIAL', source: 'WMO',
+    head: ['EL NIÑO', 'RECORD'], body: ["The UN says 2026's El Niño", 'is the strongest since', 'records began.'], why: 'Why: first month above 2C.' },
+  { region: 'MIDDLE EAST', color: CLAIM, art: 'syria', status: 'OFFICIAL', source: 'FED REGISTER',
+    head: ['SYRIA GETS', 'US ARMS'], body: ['Trump deems Syria eligible', 'to receive US military', 'assistance.'], why: 'Why: a return to US arms after war.' },
+  { region: 'ASIA', color: REPORTED, art: 'pakistan', status: 'OFFICIAL', source: 'REUTERS',
+    head: ['PAKISTAN', 'BANK CUT'], body: ['US cuts UAE branches of', 'United Bank over Iran', 'sanctions evasion.'], why: "Why: sanctions squeeze Iran's lifeline." },
+  { region: 'AMERICAS', color: OFFICIAL, art: 'argentina', status: 'REPORTED', source: 'AL JAZEERA',
+    head: ['ARGENTINA', 'BANK CURB'], body: ['Bars the central bank from', 'printing money to fund', 'government spending.'], why: "Why: Milei's budget rules face a vote." },
+  { region: 'AFRICA', color: REPORTED, art: 'sudan', status: 'REPORTED', source: 'REUTERS',
+    head: ['SUDAN', 'CEASEFIRE'], body: ['US seeks a 60-90-day', 'humanitarian ceasefire', 'in the war.'], why: 'Why: Washington pushes a ceasefire.' },
 ];
 
 const also = [
-  ['SYRIA', 'eligible for US military aid'],
-  ['IRAN', "US cuts UAE branches of Pakistan's bank"],
   ['KUWAIT', 'Army faults radar in deadly drone attack'],
   ['SAUDI ARABIA', 'Houthi missile debris hits Riyadh tower'],
   ['GERMANY', 'Embassy damaged; ambassador summoned'],
@@ -190,14 +225,12 @@ const also = [
   ['KOREA', "Ex-first lady's 5-year term upheld"],
   ['JAPAN', 'Hypersonic glider test reported'],
   ['AUSTRALIA', 'ASIO warns of copycat attack risk'],
-  ['ARGENTINA', 'Bars central bank from printing money'],
   ['PERU', 'Powerful waves close dozens of ports'],
   ['COLOMBIA', 'Armed men hold about 20 hostages'],
   ['HAITI', 'Salvadoran troops arrive to fight gangs'],
-  ['SUDAN', 'US seeks 60-90-day ceasefire'],
-  ['USA', 'Epstein estate to pay $35m to accusers'],
   ['MAURITANIA', 'Atlantic boat toll reaches 224'],
   ['VATICAN', 'Commission faults Church on abuse'],
+  ['USA', 'Epstein estate to pay $35m to accusers'],
 ];
 
 const timeline = [
@@ -208,65 +241,74 @@ const timeline = [
   ['EVENING', 'UN: El Niño strongest on record'],
 ];
 
-// ---------------------------------------------------------------- layout
-
-const cols = [32, 358, 684];
-const rows = [206, 400, 594];
-const cards = leads.map((s, i) => card({ ...s, x: cols[i % 3], y: rows[Math.floor(i / 3)] }));
-
-const alsoCols = cols.map((x, c) => {
-  const items = also.slice(c * 6, c * 6 + 6);
-  return items.map(([region, text], i) =>
-    `<text x="${x}" y="${826 + i * 21}" font-family="${F}" font-size="10.5" fill="#9aa6c9"><tspan font-weight="800" fill="#dbe3f7">${esc(region)}</tspan><tspan fill="#62709a"> · </tspan>${esc(text)}</text>`
-  ).join('');
+const cols = [28, 223, 418, 613, 808];
+const rows = [142, 356, 570];
+const cards = leads.map((s, i) => {
+  if (i < 3) return card(s, cols[i], rows[0]);
+  return card(s, cols[(i - 3) % 5], rows[1 + Math.floor((i - 3) / 5)]);
 }).join('');
 
-const timelineItems = timeline.map(([when, text], i) => {
-  const x = 32 + i * 192;
-  return `<g>
-    <text x="${x}" y="158" font-family="${F}" font-size="9" font-weight="800" letter-spacing="1.6" fill="#ff6b78">${esc(when)}</text>
-    <text x="${x}" y="176" font-family="${F}" font-size="10.5" fill="#c3cce6">${esc(text)}</text>
-  </g>`;
+const timelineBlock = `<g>
+  <rect x="613" y="142" width="382" height="206" rx="12" fill="${CARD}" stroke="${LINE}"/>
+  <text x="629" y="168" font-family="${F}" font-size="11" font-weight="800" letter-spacing="2.4" fill="#ff6b78">THE DAY, IN ORDER</text>
+  <line x1="646" y1="184" x2="646" y2="330" stroke="#223055" stroke-width="1.5"/>
+  ${timeline.map(([when, text], i) => `
+    <circle cx="646" cy="${196 + i * 30}" r="3.5" fill="#ff4d5e"/>
+    <text x="660" y="${200 + i * 30}" font-family="${F}" font-size="9" font-weight="800" letter-spacing="1.2" fill="#ff6b78">${esc(when)}</text>
+    <text x="740" y="${200 + i * 30}" font-family="${F}" font-size="10.5" fill="#c3cce6">${esc(text)}</text>`).join('')}
+</g>`;
+
+const alsoItems = also.map(([region, text], i) => {
+  const x = 348 + (i % 2) * 324;
+  const y = 836 + Math.floor(i / 2) * 17;
+  return `<text x="${x}" y="${y}" font-family="${F}" font-size="9.5" fill="#9aa6c9"><tspan font-weight="800" fill="#dbe3f7">${esc(region)}</tspan><tspan fill="#62709a"> · </tspan>${esc(text)}</text>`;
 }).join('');
+
+const pins = [[220, 42], [200, 36], [178, 22], [162, 20], [72, 30], [66, 50], [244, 34], [104, 86], [184, 66], [94, 52], [284, 26], [280, 86]];
+const map = `<g transform="translate(28,822)">
+  <rect x="0" y="0" width="300" height="112" rx="12" fill="#0b1a2e" stroke="${LINE}"/>
+  <g fill="#1d2c4d" stroke="#2a3d68" stroke-width="1">
+    <path d="M48 16 L92 10 L118 26 L108 54 L78 66 L56 46 Z"/>
+    <path d="M92 66 L118 60 L128 92 L108 108 L92 92 Z"/>
+    <path d="M158 14 L184 8 L194 26 L174 38 L156 28 Z"/>
+    <path d="M164 42 L194 38 L204 68 L188 98 L168 88 L158 62 Z"/>
+    <path d="M194 8 L274 4 L290 36 L260 56 L220 48 L198 32 Z"/>
+    <path d="M264 72 L296 68 L300 88 L274 94 Z"/>
+  </g>
+  ${pins.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#ff4d5e" stroke="#ffffff" stroke-width="0.9"/>`).join('')}
+</g>`;
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#0a1020"/>
+  <rect width="1024" height="360" fill="#0d1428" opacity="0.65"/>
+  <rect width="1024" height="1024" fill="url(#g)"/>
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#080d1a"/><stop offset="0.55" stop-color="#0d1428"/><stop offset="1" stop-color="#111a33"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="0.82" cy="0.1" r="0.5">
-      <stop offset="0" stop-color="#2a4a8a" stop-opacity="0.5"/><stop offset="1" stop-color="#2a4a8a" stop-opacity="0"/>
+    <radialGradient id="g" cx="0.85" cy="0.06" r="0.55">
+      <stop offset="0" stop-color="#2a4a8a" stop-opacity="0.4"/><stop offset="1" stop-color="#2a4a8a" stop-opacity="0"/>
     </radialGradient>
-    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
-      <circle cx="1.5" cy="1.5" r="1.1" fill="#33477a" opacity="0.3"/>
-    </pattern>
+    <pattern id="d" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="#33477a" opacity="0.28"/></pattern>
   </defs>
+  <rect width="1024" height="1024" fill="url(#d)" opacity="0.5"/>
 
-  <rect width="1024" height="1024" fill="url(#bg)"/>
-  <rect width="1024" height="1024" fill="url(#glow)"/>
-  <rect width="1024" height="1024" fill="url(#dots)" opacity="0.45"/>
+  <rect x="28" y="26" width="7" height="22" rx="2" fill="#ff4d5e"/>
+  <text x="44" y="45" font-family="${F}" font-size="15" font-weight="800" letter-spacing="5.5" fill="#ff6b78">THE WORLD IN ONE DAY</text>
+  <text x="996" y="40" text-anchor="end" font-family="${F}" font-size="12.5" font-weight="700" letter-spacing="2" fill="#6f7ca3">THURSDAY - ALL TIMES UTC</text>
+  <text x="996" y="60" text-anchor="end" font-family="${F}" font-size="12.5" font-weight="700" letter-spacing="2" fill="#9aa6c9">32 STORIES - 12 REGIONS - ALL DATED</text>
 
-  <rect x="36" y="30" width="8" height="26" rx="2" fill="#ff4d5e"/>
-  <text x="54" y="51" font-family="${F}" font-size="17" font-weight="800" letter-spacing="6" fill="#ff6b78">THE WORLD IN ONE DAY</text>
-  <text x="988" y="46" text-anchor="end" font-family="${F}" font-size="14" font-weight="700" letter-spacing="2" fill="#6f7ca3">THURSDAY - ALL TIMES UTC</text>
-  <text x="988" y="70" text-anchor="end" font-family="${F}" font-size="14" font-weight="700" letter-spacing="2" fill="#9aa6c9">32 STORIES - 11 REGIONS - ALL DATED</text>
+  <text x="26" y="118" font-family="${F}" font-size="64" font-weight="800" letter-spacing="-1.8" fill="#ffffff">3 DECEMBER 2026</text>
 
-  <text x="34" y="126" font-family="${F}" font-size="70" font-weight="800" letter-spacing="-2" fill="#ffffff">3 DECEMBER 2026</text>
+  ${cards}
+  ${timelineBlock}
 
-  <line x1="32" y1="142" x2="992" y2="142" stroke="#223055" stroke-width="1.5"/>
-  ${timelineItems}
-  <line x1="32" y1="190" x2="992" y2="190" stroke="#223055" stroke-width="1.5"/>
+  <line x1="28" y1="784" x2="996" y2="784" stroke="#223055" stroke-width="1.5"/>
+  <text x="28" y="812" font-family="${F}" font-size="10.5" font-weight="800" letter-spacing="2.2" fill="#ff6b78">WHERE IT HAPPENED</text>
+  ${map}
+  <text x="348" y="812" font-family="${F}" font-size="10.5" font-weight="800" letter-spacing="2.2" fill="#ff6b78">ALSO ON 3 DECEMBER</text>
+  ${alsoItems}
 
-  ${cards.join('')}
-
-  <line x1="32" y1="792" x2="992" y2="792" stroke="#223055" stroke-width="1.5"/>
-  <text x="32" y="812" font-family="${F}" font-size="12" font-weight="800" letter-spacing="2.4" fill="#ff6b78">ALSO ON 3 DECEMBER</text>
-  <text x="992" y="812" text-anchor="end" font-family="${F}" font-size="10" font-weight="700" letter-spacing="1.6" fill="#62709a">18 MORE STORIES</text>
-  ${alsoCols}
-
-  <line x1="32" y1="958" x2="992" y2="958" stroke="#223055" stroke-width="1.5"/>
-  <text x="32" y="980" font-family="${F}" font-size="11" fill="#93a0c6">All stories happened or were first reported on 3 December 2026. Sources: Reuters, AP, BBC, CNBC, WSJ, WMO, Al Jazeera.</text>
-  <text x="992" y="1002" text-anchor="end" font-family="${F}" font-size="10" font-weight="700" letter-spacing="2.2" fill="#55628a">MAKE.FUN - DAILY WORLD NEWS</text>
+  <line x1="28" y1="958" x2="996" y2="958" stroke="#223055" stroke-width="1.5"/>
+  <text x="28" y="980" font-family="${F}" font-size="9.5" fill="#93a0c6">All stories happened or were first reported on 3 December 2026. Sources: Reuters, AP, BBC, CNBC, WSJ, WMO, Al Jazeera.</text>
+  <text x="996" y="1002" text-anchor="end" font-family="${F}" font-size="9.5" font-weight="700" letter-spacing="2" fill="#55628a">MAKE.FUN - DAILY WORLD NEWS</text>
 </svg>`;
 
 writeFileSync(new URL('./entry.svg', import.meta.url), svg);
